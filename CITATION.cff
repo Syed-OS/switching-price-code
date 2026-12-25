@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: If you use this code, please cite the paper.
+title: Switching price code
+type: software
+license: MIT
+authors:
+  - family-names: Ahamed
+    given-names: Syed Mahir
+    affiliation: "Union College, Schenectady, NY, USA"
+    orcid: "https://orcid.org/0009-0007-2068-0647"
+preferred-citation:
+  type: unpublished
+  title: The Exact Price of Finitely Many Switches in Optimal Control
+  year: 2026
+  authors:
+    - family-names: Ahamed
+      given-names: Syed Mahir
+      orcid: "https://orcid.org/0009-0007-2068-0647"
