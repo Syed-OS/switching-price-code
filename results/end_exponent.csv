@@ -1,0 +1,5 @@
+problem,end of the arc,near,far,cells,p,1 - a
+Flux,left,0.0001,0.001,18,0.253826663988,0.25
+Flux,right,0.0001,0.001,18,0.255068201549,0.25
+Temperature,left,2e-06,2e-05,18,0.747595715758,0.75
+Temperature,right,2e-06,2e-05,18,0.755560842875,0.75

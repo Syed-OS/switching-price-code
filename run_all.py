@@ -6,7 +6,7 @@ import sys
 import time
 
 # best comes first: the other programs use its results
-for module in ("best", "exhaustive", "rules", "rounding_ties", "global_minima", "rule_factor", "rule_ends", "inverter_wave"):
+for module in ("best", "exhaustive", "rules", "rounding_ties", "finer_grids", "global_minima", "rule_factor", "rule_ends", "end_exponent", "inverter_wave"):
     t0 = time.time()
     print(f"--- {module}", flush=True)
     subprocess.run([sys.executable, "-m", f"experiments.{module}"], check=True)

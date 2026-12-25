@@ -9,8 +9,8 @@ TABLE_1 = """
 Modes        1.074 1.104 1.059 1.030 1.015  1.068 1.016  1.02 1.02
 Flux         1.094 1.051 1.027 1.014 1.008  1.071 1.016  1.02 1.01
 Temperature  0.779 0.856 0.906 0.935 0.953  1.143 1.059  1.06 1.04
-Fuller       2.712 1.869 1.452 1.241 1.131  1.170 1.054  1.45 73.6
-Inverter     2.005 1.484 1.270 1.155 1.088  1.252 1.064  1.23 1.92"""
+Fuller       2.712 1.869 1.452 1.241 1.131  1.170 1.054  1.45 4.47
+Inverter     2.005 1.484 1.270 1.155 1.088  1.252 1.064  1.23 1.28"""
 RULE = """
 Modes        1.517 1.154 1.068 1.033 1.016
 Flux         1.361 1.155 1.071 1.033 1.016
@@ -30,8 +30,8 @@ BOUNDED = """
 Modes        1.03 1.04 1.02 1.01 1.02
 Flux         1.04 1.03 1.02 1.01 1.01
 Temperature  1.11 1.08 1.06 1.05 1.04
-Fuller       1.18 1.09 1.45 7.80 73.6
-Inverter     1.33 1.24 1.23 1.23 1.92"""
+Fuller       1.18 1.09 1.45 1.39 4.47
+Inverter     1.33 1.24 1.23 1.23 1.28"""
 BOUNDED_MEDIAN = """
 Modes        1.67 1.74 1.83 1.84 1.83
 Flux         1.31 1.48 1.62 1.80 2.19
@@ -89,15 +89,26 @@ def test_rounding_on_the_best_grid_and_on_a_typical_grid():
         assert all(close(a, d[p, N]) for a, N in zip(row, NS, strict=True)), (p, row, [d[p, N] for N in NS])
         assert all((d[p, N] > rule[p, N]) == (p != "Temperature") for N in NS[1:])
     best = losses("rounding with a bound")
-    assert all(best[p, N] < rule[p, N] for p, N in rule if N <= 16 or p in ("Flux", "Temperature"))
+    up_to = {"Modes": 64, "Flux": 128, "Temperature": 128, "Fuller": 16, "Inverter": 32}
+    assert all((best[p, N] < rule[p, N]) == (N <= up_to[p]) for p, N in rule)
     for method in ("sum-up rounding", "sum-up rounding, halved ends"):
         assert all(best[k] < f for k, f in losses(method).items())
 
 
 def test_random_choices_among_the_minimizers():
     r = {int(r["N"]): (float(r["smallest"]), float(r["largest"])) for r in read_csv("rounding_ties.csv")}
-    for N, a, b in ((8, "1.16", "1.18"), (32, "1.34", "1.45"), (64, "4.9", "9.2"), (128, "66", "82")):
+    for N, a, b in ((8, "1.16", "1.18"), (32, "1.34", "1.45"), (64, "1.19", "1.65"), (128, "3.7", "10.5")):
         assert close(a, r[N][0]) and close(b, r[N][1])
+
+
+def test_rounding_on_finer_grids():
+    r = {(x["problem"], x["N"], x["cells of the grid"]): float(x["loss/best"]) for x in read_csv("finer_grids.csv")}
+    assert all(close(a, r["Fuller", "128", n]) for a, n in (("4.47", "12800"), ("130", "15000"), ("60", "20000"), ("50", "25600")))
+
+
+def test_exponent_at_the_ends_of_the_arc():
+    r = read_csv("end_exponent.csv")
+    assert len(r) == 4 and all(abs(float(x["p"]) - float(x["1 - a"])) < .006 for x in r)
 
 
 def test_global_minima():

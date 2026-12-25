@@ -34,7 +34,7 @@ def tables():
                 + [[p + ", halved ends", *(digits(rules[halved, p, N]) for N in NS)] for p in ("Fuller", "Inverter")])
     median = {(r["problem"], int(r["N"])): float(r["median/best"]) for r in read_csv("rules.csv") if r["method"] == bounded}
     yield table("Section S3: rounding with a bound on the number of switches, loss divided by the best loss, for the best grid "
-                "(and the median over the grids with at least 4N cells)", head,
+                "(and the median over the grids with 4N to 1500 cells)", head,
                 [[p, *(f"{digits(rules[bounded, p, N])} ({digits(median[p, N])})" for N in NS)] for p in PROBLEMS])
     yield table("Section S3: the same for Fuller's problem with random choices among the minimizers", ["N", "smallest", "largest"],
                 [[r["N"], digits(float(r["smallest"])), digits(float(r["largest"]))] for r in read_csv("rounding_ties.csv")])

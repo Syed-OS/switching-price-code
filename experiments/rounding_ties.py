@@ -1,6 +1,6 @@
 """Rounding with a bound on the number of switches for Fuller's problem: u* is constant on the singular arc, so the minimizer of the
 largest deviation is not unique, also if the sum of the squared deviations is minimized among them.  Here the squares get
-weights 1 + 1e-7*(random number), which is a random choice among the ties.  smallest and largest value of the table entry.
+weights 1 + 1e-7*(random number), which is a random choice among the ties.  Smallest and largest value of the table entry.
 
 python -m experiments.rounding_ties        -> results/rounding_ties.csv"""
 from .common import *

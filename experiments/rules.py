@@ -6,7 +6,7 @@ from .common import *
 from switchlaw import placement_rule
 from switchlaw.rounding import bounded_rounding, sum_up_rounding
 
-GRIDS = range(3, 1501)                        # numbers of cells
+GRIDS = (*range(3, 1501), 1600, 3200, 6400, 12800)                       # numbers of cells
 
 
 def rule(name):
@@ -37,7 +37,7 @@ def sum_up_halved(name):
 
 
 def bounded(name):
-    """Best of all grids, and the median over the grids with at least 4N cells."""
+    """Best of all grids, and the median over the grids with 4N to 1500 cells."""
     pb, out = load(name), []
     for N in NS:
         res = []
@@ -46,7 +46,7 @@ def bounded(name):
             if len(ts):
                 res.append((pb.cost(ts, s0)[0], len(ts), n))
         f, used, n = min(res)
-        out.append((N, used, n, f, float(np.median([f for f, _, n in res if n >= 4*N]))))
+        out.append((N, used, n, f, float(np.median([f for f, _, n in res if 4*N <= n <= 1500]))))
     return out
 
 
