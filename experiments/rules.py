@@ -6,7 +6,7 @@ from .common import *
 from switchlaw import placement_rule
 from switchlaw.rounding import bounded_rounding, sum_up_rounding
 
-GRIDS = (50, 100, 200, 400, 800, 1600, 3200, 6400)
+GRIDS = range(3, 1501)                        # numbers of cells
 
 
 def rule(name):
@@ -19,9 +19,9 @@ def rule(name):
 
 
 def sum_up(name, halved=False):
-    """Best of all grids with 3 to 1500 cells that lead to at most N switches."""
+    """Best of all grids that lead to at most N switches."""
     pb, res = load(name), []
-    for n in range(3, 1501):
+    for n in GRIDS:
         ts, s0 = sum_up_rounding(pb.primitive, pb.T, n, halved)
         if 0 < len(ts) <= max(NS):
             res.append((pb.cost(ts, s0)[0], len(ts), n))
@@ -37,15 +37,16 @@ def sum_up_halved(name):
 
 
 def bounded(name):
-    """Best of eight grids."""
+    """Best of all grids, and the median over the grids with at least 4N cells."""
     pb, out = load(name), []
     for N in NS:
         res = []
         for n in GRIDS:
             ts, s0, _ = bounded_rounding(pb.primitive, pb.T, n, N)
-            res.append((pb.cost(ts, s0)[0], len(ts), n))
+            if len(ts):
+                res.append((pb.cost(ts, s0)[0], len(ts), n))
         f, used, n = min(res)
-        out.append((N, used, n, f))
+        out.append((N, used, n, f, float(np.median([f for f, _, n in res if n >= 4*N]))))
     return out
 
 
@@ -63,8 +64,9 @@ def main():
     best = best_losses()
     tasks = [(m, p) for m in reversed(METHODS) for p in PROBLEMS]
     out = dict(zip(tasks, parallel(solve, tasks)))
-    write_csv("rules.csv", ["method", "problem", "N", "switches used", "cells of the grid", "loss", "loss/law", "loss/best"],
-              [[m, p, N, used, n, f, f/load(p).law(N), f/best[p, N]] for m in METHODS for p in PROBLEMS for N, used, n, f in out[m, p]])
+    write_csv("rules.csv", ["method", "problem", "N", "switches used", "cells of the grid", "loss", "loss/law", "loss/best", "median/best"],
+              [[m, p, N, used, n, f, f/load(p).law(N), f/best[p, N], *(x/best[p, N] for x in median)]
+               for m in METHODS for p in PROBLEMS for N, used, n, f, *median in out[m, p]])
 
 
 if __name__ == "__main__":

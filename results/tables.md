@@ -1,12 +1,12 @@
 ### Table 1: best loss divided by the prediction; losses of the two rules divided by the best loss
 
-| problem | order | N=8 | N=16 | N=32 | N=64 | N=128 | rule, 32 | rule, 128 | rounding, 32 | rounding, 128 |
+| problem | order | N=8 | N=16 | N=32 | N=64 | N=128 | rule, 32 | rule, 128 | rounding on the best grid, 32 | 128 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Modes | 1 | 1.074 | 1.104 | 1.059 | 1.030 | 1.015 | 1.068 | 1.016 | 1.36 | 1.86 |
-| Flux | 3/4 | 1.094 | 1.051 | 1.027 | 1.014 | 1.008 | 1.071 | 1.016 | 1.17 | 1.23 |
-| Temperature | 1/4 | 0.779 | 0.856 | 0.906 | 0.935 | 0.953 | 1.143 | 1.059 | 1.07 | 1.04 |
-| Fuller | 2 | 2.712 | 1.869 | 1.452 | 1.241 | 1.131 | 1.170 | 1.054 | 4.58 | 1606 |
-| Inverter | 2 | 2.005 | 1.484 | 1.270 | 1.155 | 1.088 | 1.252 | 1.064 | 1.45 | 1.70 |
+| Modes | 1 | 1.074 | 1.104 | 1.059 | 1.030 | 1.015 | 1.068 | 1.016 | 1.02 | 1.02 |
+| Flux | 3/4 | 1.094 | 1.051 | 1.027 | 1.014 | 1.008 | 1.071 | 1.016 | 1.02 | 1.01 |
+| Temperature | 1/4 | 0.779 | 0.856 | 0.906 | 0.935 | 0.953 | 1.143 | 1.059 | 1.06 | 1.04 |
+| Fuller | 2 | 2.712 | 1.869 | 1.452 | 1.241 | 1.131 | 1.170 | 1.054 | 1.45 | 73.64 |
+| Inverter | 2 | 2.005 | 1.484 | 1.270 | 1.155 | 1.088 | 1.252 | 1.064 | 1.23 | 1.92 |
 
 Temperature, N = 512: 0.976
 
@@ -42,25 +42,25 @@ Temperature, N = 512: 0.976
 | Fuller, halved ends | 51.99 | 38.59 | 228 | 670 | 4489 |
 | Inverter, halved ends | 4.23 | 4.58 | 12.37 | 23.98 | 39.73 |
 
-### Section S3: rounding with a bound on the number of switches, loss divided by the best loss
+### Section S3: rounding with a bound on the number of switches, loss divided by the best loss, for the best grid (and the median over the grids with at least 4N cells)
 
 | problem | N=8 | N=16 | N=32 | N=64 | N=128 |
 |---|---|---|---|---|---|
-| Modes | 1.09 | 1.42 | 1.36 | 1.62 | 1.86 |
-| Flux | 1.25 | 1.43 | 1.17 | 1.17 | 1.23 |
-| Temperature | 1.13 | 1.09 | 1.07 | 1.05 | 1.04 |
-| Fuller | 2.62 | 1.24 | 4.58 | 53.14 | 1606 |
-| Inverter | 1.56 | 1.47 | 1.45 | 1.68 | 1.70 |
+| Modes | 1.03 (1.67) | 1.04 (1.74) | 1.02 (1.83) | 1.01 (1.84) | 1.02 (1.83) |
+| Flux | 1.04 (1.31) | 1.03 (1.48) | 1.02 (1.62) | 1.01 (1.80) | 1.01 (2.19) |
+| Temperature | 1.11 (1.14) | 1.08 (1.10) | 1.06 (1.07) | 1.05 (1.06) | 1.04 (1.05) |
+| Fuller | 1.18 (7.93) | 1.09 (9.85) | 1.45 (130) | 7.80 (1940) | 73.64 (25148) |
+| Inverter | 1.33 (1.63) | 1.24 (1.56) | 1.23 (2.82) | 1.23 (7.41) | 1.92 (15.51) |
 
 ### Section S3: the same for Fuller's problem with random choices among the minimizers
 
 | N | smallest | largest |
 |---|---|---|
-| 8 | 2.07 | 2.83 |
-| 16 | 1.24 | 1.24 |
-| 32 | 3.97 | 5.01 |
-| 64 | 52.87 | 60.02 |
-| 128 | 1475 | 1634 |
+| 8 | 1.16 | 1.18 |
+| 16 | 1.09 | 1.09 |
+| 32 | 1.34 | 1.45 |
+| 64 | 4.90 | 9.16 |
+| 128 | 65.79 | 82.42 |
 
 ### Section S3: exhaustive search for small N
 
@@ -107,6 +107,14 @@ Temperature, N = 512: 0.976
 | 128 | 2.9199 | 1.0235 |
 | 256 | 2.9199 | 1.0118 |
 | limit | 2.9199 | 1.0000 |
+
+### Section S1: the placement rule for x'' = u, u* = 1 - .9 t^4, loss divided by the prediction
+
+| pulses | N | cells with a pulse that did not fit | loss / law |
+|---|---|---|---|
+| 32 | 64 | 1 | 1.4985 |
+| 128 | 256 | 1 | 1.1254 |
+| 512 | 1024 | 1 | 1.0314 |
 
 ### Figure 1: oscillation of the output error divided by the prediction
 

@@ -1,0 +1,4 @@
+pulses,N,cells with a pulse that did not fit,loss / law
+32,64,1,1.49849023709
+128,256,1,1.12538573076
+512,1024,1,1.03137285792

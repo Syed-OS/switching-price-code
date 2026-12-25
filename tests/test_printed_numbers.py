@@ -6,11 +6,11 @@ import pytest
 from experiments.common import NS, load, read_csv
 
 TABLE_1 = """
-Modes        1.074 1.104 1.059 1.030 1.015  1.068 1.016  1.36 1.86
-Flux         1.094 1.051 1.027 1.014 1.008  1.071 1.016  1.17 1.23
-Temperature  0.779 0.856 0.906 0.935 0.953  1.143 1.059  1.07 1.04
-Fuller       2.712 1.869 1.452 1.241 1.131  1.170 1.054  4.58 1606
-Inverter     2.005 1.484 1.270 1.155 1.088  1.252 1.064  1.45 1.70"""
+Modes        1.074 1.104 1.059 1.030 1.015  1.068 1.016  1.02 1.02
+Flux         1.094 1.051 1.027 1.014 1.008  1.071 1.016  1.02 1.01
+Temperature  0.779 0.856 0.906 0.935 0.953  1.143 1.059  1.06 1.04
+Fuller       2.712 1.869 1.452 1.241 1.131  1.170 1.054  1.45 73.6
+Inverter     2.005 1.484 1.270 1.155 1.088  1.252 1.064  1.23 1.92"""
 RULE = """
 Modes        1.517 1.154 1.068 1.033 1.016
 Flux         1.361 1.155 1.071 1.033 1.016
@@ -27,11 +27,17 @@ SUM_UP_HALVED = """
 Fuller       52.0 38.6 2.3e2 6.7e2 4.5e3
 Inverter     4.23 4.58 12.4 24.0 39.7"""
 BOUNDED = """
-Modes        1.09 1.42 1.36 1.62 1.86
-Flux         1.25 1.43 1.17 1.17 1.23
-Temperature  1.13 1.09 1.07 1.05 1.04
-Fuller       2.62 1.24 4.58 53.14 1606
-Inverter     1.56 1.47 1.45 1.68 1.70"""
+Modes        1.03 1.04 1.02 1.01 1.02
+Flux         1.04 1.03 1.02 1.01 1.01
+Temperature  1.11 1.08 1.06 1.05 1.04
+Fuller       1.18 1.09 1.45 7.80 73.6
+Inverter     1.33 1.24 1.23 1.23 1.92"""
+BOUNDED_MEDIAN = """
+Modes        1.67 1.74 1.83 1.84 1.83
+Flux         1.31 1.48 1.62 1.80 2.19
+Temperature  1.14 1.10 1.07 1.06 1.05
+Fuller       7.93 9.85 130 1940 2.5e4
+Inverter     1.63 1.56 2.82 7.41 15.5"""
 GLOBAL = """
 16   15 0.9091 0.8499 0.8393 0.8358 0.8344
 32   31 0.9840 0.9321 0.9187 0.9143 0.9145
@@ -55,8 +61,8 @@ def lines(text):
     return [line.split() for line in text.strip().splitlines()]
 
 
-def losses(method):
-    return {(r["problem"], int(r["N"])): float(r["loss/best"]) for r in read_csv("rules.csv") if r["method"] == method}
+def losses(method, column="loss/best"):
+    return {(r["problem"], int(r["N"])): float(r[column]) for r in read_csv("rules.csv") if r["method"] == method}
 
 
 def test_table_1():
@@ -76,9 +82,21 @@ def test_tables_of_the_rules(text, method):
         assert all(close(a, d[p, N]) for a, N in zip(row, NS, strict=True)), (p, row, [d[p, N] for N in NS])
 
 
+def test_rounding_on_the_best_grid_and_on_a_typical_grid():
+    """The statements on rounding in Section 8."""
+    d, rule = losses("rounding with a bound", "median/best"), losses("placement rule")
+    for p, *row in lines(BOUNDED_MEDIAN):
+        assert all(close(a, d[p, N]) for a, N in zip(row, NS, strict=True)), (p, row, [d[p, N] for N in NS])
+        assert all((d[p, N] > rule[p, N]) == (p != "Temperature") for N in NS[1:])
+    best = losses("rounding with a bound")
+    assert all(best[p, N] < rule[p, N] for p, N in rule if N <= 16 or p in ("Flux", "Temperature"))
+    for method in ("sum-up rounding", "sum-up rounding, halved ends"):
+        assert all(best[k] < f for k, f in losses(method).items())
+
+
 def test_random_choices_among_the_minimizers():
     r = {int(r["N"]): (float(r["smallest"]), float(r["largest"])) for r in read_csv("rounding_ties.csv")}
-    for N, a, b in ((8, "2.07", "2.83"), (32, "3.97", "5.01"), (64, "53", "60"), (128, "1475", "1634")):
+    for N, a, b in ((8, "1.16", "1.18"), (32, "1.34", "1.45"), (64, "4.9", "9.2"), (128, "66", "82")):
         assert close(a, r[N][0]) and close(b, r[N][1])
 
 
@@ -100,6 +118,12 @@ def test_factor_and_figure():
     assert limit["N"] == "limit" and close("2.92", float(limit["without step 3"]))
     q = [float(r["mean"]) for r in read_csv("inverter_wave.csv")]
     assert close("1.12", q[0]) and close("1.04", q[1])
+
+
+def test_rule_at_an_end():
+    r = read_csv("rule_ends.csv")
+    assert [x["pulses"] for x in r] == ["32", "128", "512"] and all(x["cells with a pulse that did not fit"] == "1" for x in r)
+    assert all(close(a, float(x["loss / law"])) for a, x in zip(("1.50", "1.13", "1.03"), r))
 
 
 @pytest.mark.parametrize("row", lines(RELAXED), ids=lambda r: r[0])

@@ -4,7 +4,7 @@ Programs and computed data for the paper *The Exact Price of Finitely Many Switc
 
 A control that may only take the values 0 and 1, with at most N switches, costs more than the best control with values in [0,1].
 The paper shows that this loss is asymptotically Z^(2a+1) / (2 N^(2a)), where the order a and the constant Z follow from the relaxed
-problem. This repository computes the best on–off controls for five test problems, compares their loss with the formula, and tests a
+problem. This repository searches for the best on–off controls in five test problems, compares their loss with the formula, and tests a
 simple rule that places the switches without optimization.
 
 ## Start
@@ -16,7 +16,7 @@ pip install -r requirements.txt
 python make_tables.py          # prints all tables from the stored results
 python make_figure.py          # draws Figure 1 -> results/inverter.pdf
 python -m pytest               # all checks, less than a minute
-python run_all.py              # computes all results again, about 5 minutes on 4 cores
+python run_all.py              # computes all results again, about 15 minutes on 4 cores
 ```
 
 ## Which program gives which number
@@ -30,6 +30,7 @@ python run_all.py              # computes all results again, about 5 minutes on 
 | Figure 1 | `python make_figure.py` | `inverter.pdf` |
 | Caption of Figure 1 (12 % and 4 %) | `python -m experiments.inverter_wave` | `inverter_wave.csv` |
 | Section 7 and S3, factor 2.92 | `python -m experiments.rule_factor` | `rule_factor.csv` |
+| Section S1, example `u* = 1 - 0.9 t^4` | `python -m experiments.rule_ends` | `rule_ends.csv` |
 | Section 8 and S3, global minima | `python -m experiments.global_minima` | `global_minima.csv` |
 | Section S3, exhaustive search for N = 3, ..., 6 | `python -m experiments.exhaustive` | `exhaustive.csv` |
 | Section S3, ties in the rounding method | `python -m experiments.rounding_ties` | `rounding_ties.csv` |
@@ -64,7 +65,7 @@ For another problem write a class with the attributes listed at the top of `swit
 
 ## Remarks
 
-* The best losses are upper bounds for the true minimum. For 3 ≤ N ≤ 6 they agree with an exhaustive search on a time grid.
+* The best losses are upper bounds for the true minimum. For 3 ≤ N ≤ 6 they agree with an exhaustive search on a time grid that is followed by Newton's method.
 * The results do not depend on the number of processes. With other versions of the libraries the last digits can change.
 
 ## License

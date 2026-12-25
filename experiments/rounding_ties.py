@@ -1,6 +1,6 @@
 """Rounding with a bound on the number of switches for Fuller's problem: u* is constant on the singular arc, so the minimizer of the
 largest deviation is not unique, also if the sum of the squared deviations is minimized among them.  Here the squares get
-weights 1 + 1e-7*(random number), which is a random choice among the ties.  Smallest and largest value of the table entry.
+weights 1 + 1e-7*(random number), which is a random choice among the ties.  smallest and largest value of the table entry.
 
 python -m experiments.rounding_ties        -> results/rounding_ties.csv"""
 from .common import *
@@ -13,12 +13,13 @@ def solve(N, j):
     losses = []
     for n in GRIDS:
         ts, s0, _ = bounded_rounding(pb.primitive, pb.T, n, N, 1 + 1e-7*rng.random(n))
-        losses.append(pb.cost(ts, s0)[0])
+        if len(ts):
+            losses.append(pb.cost(ts, s0)[0])
     return min(losses)
 
 
 def main():
-    draws, best = {8: 200, 16: 200, 32: 200, 64: 100, 128: 60}, best_losses()
+    draws, best = {N: 20 for N in NS}, best_losses()
     tasks = [(N, j) for N in reversed(draws) for j in range(draws[N])]
     out = dict(zip(tasks, parallel(solve, tasks)))
     rows = []
